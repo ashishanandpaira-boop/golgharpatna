@@ -1,0 +1,182 @@
+> K:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Golghar, Patna – Tourism & Ticket Booking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body{margin:0;font-family:Arial;background:#f2f6fb}
+header{background:#0b3c5d;color:#fff;text-align:center;padding:25px}
+nav{background:#1d70b8;text-align:center;padding:10px}
+nav a{color:#fff;margin:10px;font-weight:600;cursor:pointer;text-decoration:none}
+section{background:#fff;margin:15px;padding:20px;border-left:5px solid #1d70b8}
+h2{color:#0b3c5d}
+input,button{width:100%;padding:10px;margin:6px 0}
+button{background:#1d70b8;color:#fff;border:none;cursor:pointer}
+.admin{display:none;background:#eef3f8;padding:15px;margin-top:15px}
+.gallery img{width:100%;max-width:200px;margin:10px;border-radius:6px}
+footer{background:#0b3c5d;color:#fff;text-align:center;padding:12px;font-size:13px}
+.whatsapp{position:fixed;bottom:20px;right:20px;background:#25D366;color:#fff;
+padding:12px 15px;border-radius:50px;font-size:22px;text-decoration:none}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Golghar, Patna</h1>
+<p>Tourism & Online Ticket Booking Portal</p>
+</header>
+
+<nav>
+<a href="#booking">🎟 Booking</a>
+<a href="#gallery">🖼 Gallery</a>
+<a onclick="adminLogin()">🔐 Admin</a>
+</nav>
+
+<section>
+<h2>📍 About Golghar</h2>
+<p>Golghar is a historic granary in Patna, Bihar and a popular tourist attraction.</p>
+</section>
+
+<section id="booking">
+<h2>🎟 Online Ticket Booking</h2>
+<input placeholder="Full Name">
+<input placeholder="Mobile Number">
+<input type="date">
+<p>Amount: ₹50</p>
+<button onclick="payUPI()">Pay via UPI</button>
+<img id="qrImg" style="max-width:200px;margin-top:10px">
+</section>
+
+<section>
+<h2>📞 Contact</h2>
+<p>Phone: <span id="phone">Loading...</span></p>
+<p>Email: <span id="email">Loading...</span></p>
+</section>
+
+<section id="gallery">
+<h2>🖼 Gallery</h2>
+<div class="gallery" id="galleryBox"></div>
+</section>
+
+<section id="adminPanel" class="admin">
+<h2>🔐 Admin Panel</h2>
+
+<h3>Update Contact</h3>
+<input id="p" placeholder="Phone">
+<input id="e" placeholder="Email">
+<button onclick="saveContact()">Save Contact</button>
+
+<h3>Update UPI</h3>
+<input id="upi" placeholder="UPI ID">
+<input type="file" id="qrFile">
+<button onclick="saveUPI()">Save UPI & QR</button>
+
+<h3>Upload Gallery Image</h3>
+<input type="file" id="gFile">
+<button onclick="uploadGallery()">Upload Image</button>
+</section>
+
+<footer>
+© 2026 Golghar, Patna | Informational Website
+</footer>
+
+<a class="whatsapp" id="wa" target="_blank">
+<i class="fab fa-whatsapp"></i>
+</a>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyBvHpXxaDTx4TK4XB3XCN2vujmoCH2Z9DE",
+ authDomain: "golghar-patna.firebaseapp.com",
+ projectId: "golghar-patna",
+ storageBucket: "golghar-patna.appspot.com",
+ appId: "1:537475368416:web:3ae9801e825f70227cd785"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+/* LOAD DATA */
+db.collection("site").doc("contact").onSnapshot(d=>{
+ if(d.exists){
+  phone.innerText=d.data().phone;
+  email.innerText=d.data().email;
+ }
+});
+
+db.collection("site").doc("upi").onSnapshot(d=>{
+ if(d.exists){
+  upiLink=d.data().upi;
+  qrImg.src=d.data().qr;
+ }
+});
+
+db.collection("gallery").onSnapshot(snap=>{
+ galleryBox.innerHTML="";
+ snap.forEach(d=>{
+  const img=document.createElement("img");
+  img.src=d.data().url;
+  galleryBox.appendChild(img);
+ });
+});
+
+/* FUNCTIONS */
+function adminLogin(){
+ const u=prompt("Username");
+ const p=prompt("Password");
+ if(u==="admin" && p==="1234"){
+  document.getElementById("adminPanel").style.display="block";
+  alert("Admin Login Successful");
+ }
+}
+
+function saveContact(){
+ db.
+
+> K:
+collection("site").doc("contact").set({
+  phone:p.value,email:e.value
+ });
+ alert("Contact Saved");
+}
+
+function saveUPI(){
+ const file=qrFile.files[0];
+ storage.ref("qr.png").put(file).then(s=>{
+  s.ref.getDownloadURL().then(url=>{
+   db.collection("site").doc("upi").set({upi:upi.value,qr:url});
+   alert("UPI Saved");
+  });
+ });
+}
+
+function uploadGallery(){
+ const file=gFile.files[0];
+ const ref=storage.ref("gallery/"+Date.now()+file.name);
+ ref.put(file).then(s=>{
+  s.ref.getDownloadURL().then(url=>{
+   db.collection("gallery").add({url});
+   alert("Image Uploaded");
+  });
+ });
+}
+
+function payUPI(){
+ window.location.href="upi://pay?pa="+upiLink;
+}
+</script>
+
+</body>
+</html>
